@@ -4,14 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HackingTool Web Console — Authorized Security Toolkit</title>
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <!-- Welcome Typewriter Splash Screen -->
   <div id="welcomeSplash" class="welcome-splash" aria-label="Welcome intro">
     <canvas id="splashMatrix" class="splash-matrix" aria-hidden="true"></canvas>
+    <div id="splashCursorGlow" class="splash-cursor-glow" aria-hidden="true"></div>
+    <div class="splash-scanlines" aria-hidden="true"></div>
     <div id="splashBgTerm" class="splash-bg-term" aria-hidden="true"></div>
-    <div class="splash-hacker-art" aria-hidden="true">
+
+    <!-- Rotating Radar Ring -->
+    <div class="splash-radar" aria-hidden="true">
+      <div class="radar-ring r1"></div>
+      <div class="radar-ring r2"></div>
+      <div class="radar-ring r3"></div>
+      <div class="radar-sweep"></div>
+    </div>
+
+    <!-- Hacker Silhouette -->
+    <div id="splashHackerArt" class="splash-hacker-art" aria-hidden="true">
       <svg viewBox="0 0 420 300" fill="none" xmlns="http://www.w3.org/2000/svg">
         <!-- Ambient screen glow -->
         <ellipse cx="210" cy="195" rx="145" ry="72" fill="url(#hackGlow)" />
@@ -56,7 +68,11 @@
         <div id="splashBar" class="splash-bar-fill"></div>
       </div>
     </div>
-    <button type="button" id="splashSkipBtn" class="splash-skip">Skip ↵</button>
+    <div id="splashBootLog" class="splash-boot-log" aria-hidden="true"></div>
+    <div class="splash-controls">
+      <button type="button" id="splashSoundBtn" class="splash-skip" title="Toggle synthesized typing sound">🔇 Sound: OFF</button>
+      <button type="button" id="splashSkipBtn" class="splash-skip">Skip ↵</button>
+    </div>
   </div>
 
   <div class="app-shell">
@@ -91,8 +107,9 @@
       </nav>
 
       <div class="header-right">
+        <span class="clock-pill" id="liveClock" title="Live system clock (IST / UTC)">--:--:-- IST</span>
         <span class="safe-pill" title="Browser utilities run locally. Commands are copy-only for authorized lab targets.">
-          <span class="dot-green"></span> Offline · Authorized Use Only
+          <span class="dot-green pulse-dot"></span> LAB READY · Authorized Only
         </span>
       </div>
     </header>
@@ -443,10 +460,10 @@
   <!-- Toast -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="catalog-data.js?v=5"></script>
-  <script src="app.js?v=5"></script>
-  <script src="lab.js?v=5"></script>
-  <script src="commands.js?v=5"></script>
-  <script src="splash.js?v=5"></script>
+  <script src="catalog-data.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+  <script src="lab.js?v=6"></script>
+  <script src="commands.js?v=6"></script>
+  <script src="splash.js?v=6"></script>
 </body>
 </html>

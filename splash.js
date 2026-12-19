@@ -1,21 +1,40 @@
 (() => {
   "use strict";
 
+  // ==================== 6. Live Header Clock (always runs) ====================
+  const clockEl = document.getElementById("liveClock");
+  function updateClock() {
+    if (!clockEl) return;
+    const now = new Date();
+    const ist = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour12: false });
+    const utc = now.toLocaleTimeString("en-GB", { timeZone: "UTC", hour12: false, hour: "2-digit", minute: "2-digit" });
+    clockEl.textContent = `${ist} IST · ${utc} UTC`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ==================== Splash Intro ====================
   const splash = document.getElementById("welcomeSplash");
   const typedEl = document.getElementById("splashTyped");
+  const titleEl = document.querySelector(".splash-title");
   const subEl = document.getElementById("splashSub");
   const barEl = document.getElementById("splashBar");
   const skipBtn = document.getElementById("splashSkipBtn");
+  const soundBtn = document.getElementById("splashSoundBtn");
   const matrixCanvas = document.getElementById("splashMatrix");
   const bgTerm = document.getElementById("splashBgTerm");
+  const bootLogEl = document.getElementById("splashBootLog");
+  const hackerArt = document.getElementById("splashHackerArt");
+  const cursorGlow = document.getElementById("splashCursorGlow");
 
   if (!splash || !typedEl || !subEl || !barEl) return;
 
   const MAIN_TEXT = "WELCOME TO HACKING TOOLS LAB";
   const SUB_TEXT = "AUTHORIZED SECURITY TESTING · PRACTICE LAB · 215+ TOOLS";
-  const MAIN_SPEED_MS = 78; // slow-medium typewriter speed
-  const SUB_SPEED_MS = 28;
-  const HOLD_AFTER_MS = 950;
+  const GLYPHS = "01#$%@&*X9Z7K<>";
+  const MAIN_STEP_MS = 82;
+  const SUB_STEP_MS = 26;
+  const HOLD_AFTER_MS = 1050;
 
   const BG_LINES = [
     "[*] kali@lab:~$ systemctl status sandbox-net",
@@ -36,13 +55,72 @@
     "[OK] HACKING TOOLS LAB ENVIRONMENT ONLINE.",
   ];
 
+  const BOOT_ITEMS = [
+    "Authorization Scope: LAB ONLY",
+    "Sandbox Network: ISOLATED",
+    "Tool Catalog: 215 TOOLS LOADED",
+    "Command Guide: ERROR FIXES READY",
+    "Practice Lab: 10 MISSIONS ONLINE",
+    "Console Status: READY",
+  ];
+
   let done = false;
   const timers = [];
   let matrixInterval = null;
 
+  // ==================== 5. Optional Mechanical Key Click Sound ====================
+  let soundOn = false;
+  let audioCtx = null;
+
+  function playClick() {
+    if (!soundOn || done) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(620 + Math.random() * 220, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.032);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.035);
+    } catch {}
+  }
+
+  if (soundBtn) {
+    soundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+      if (soundOn) playClick();
+    });
+  }
+
+  // ==================== 4. Mouse-Move Parallax & Cursor Glow ====================
+  function onMouseMove(e) {
+    if (done) return;
+    const nx = (e.clientX / window.innerWidth) - 0.5;
+    const ny = (e.clientY / window.innerHeight) - 0.5;
+    if (hackerArt) {
+      hackerArt.style.transform = `translate(calc(-50% + ${nx * -26}px), calc(-44% + ${ny * -18}px)) scale(1.01)`;
+    }
+    if (cursorGlow) {
+      cursorGlow.style.left = `${e.clientX}px`;
+      cursorGlow.style.top = `${e.clientY}px`;
+    }
+  }
+  document.addEventListener("mousemove", onMouseMove);
+
   document.body.classList.add("splash-lock");
 
-  // ---------- Matrix / cyber code rain background ----------
+  // ==================== Matrix Code Rain ====================
   if (matrixCanvas && matrixCanvas.getContext) {
     const ctx = matrixCanvas.getContext("2d");
     const chars = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%@*<>{}[]";
@@ -67,19 +145,17 @@
         const ch = chars[Math.floor(Math.random() * chars.length)];
         ctx.fillStyle = Math.random() > 0.85 ? "#22d3ee" : "#10b981";
         ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
-        if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
+        if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) drops[i] = 0;
         drops[i]++;
       }
     }, 55);
   }
 
-  // ---------- Live background hacker terminal typing ----------
+  // ==================== Background Hacker Terminal Typing ====================
   if (bgTerm) {
     let lineIdx = 0;
     let charIdx = 0;
-    let committed = [];
+    const committed = [];
 
     function tickBg() {
       if (done) return;
@@ -100,18 +176,36 @@
     tickBg();
   }
 
+  // ==================== 3. Live Kali-Style [ OK ] Boot Log ====================
+  if (bootLogEl) {
+    BOOT_ITEMS.forEach((msg, idx) => {
+      timers.push(setTimeout(() => {
+        if (done) return;
+        const row = document.createElement("div");
+        row.className = "boot-row";
+        row.innerHTML = `<span class="boot-ok">[ OK ]</span>${msg}`;
+        bootLogEl.appendChild(row);
+      }, 350 + idx * 520));
+    });
+  }
+
+  // ==================== Cleanup & Exit ====================
   function finish() {
     if (done) return;
     done = true;
     timers.forEach((t) => clearTimeout(t));
     if (matrixInterval) clearInterval(matrixInterval);
+    document.removeEventListener("mousemove", onMouseMove);
+    document.removeEventListener("keydown", onKey);
+    if (audioCtx && audioCtx.close) {
+      try { audioCtx.close(); } catch {}
+    }
     barEl.style.width = "100%";
     splash.classList.add("fade-out");
     document.body.classList.remove("splash-lock");
     setTimeout(() => {
       if (splash.parentNode) splash.parentNode.removeChild(splash);
     }, 700);
-    document.removeEventListener("keydown", onKey);
   }
 
   function onKey(e) {
@@ -124,7 +218,7 @@
   if (skipBtn) skipBtn.addEventListener("click", finish);
   document.addEventListener("keydown", onKey);
 
-  // ---------- Main headline typewriter ----------
+  // ==================== 1. Decrypt / Glitch Headline Typewriter ====================
   const totalChars = MAIN_TEXT.length + SUB_TEXT.length;
   let i = 0;
 
@@ -133,23 +227,33 @@
     if (j <= SUB_TEXT.length) {
       subEl.textContent = SUB_TEXT.slice(0, j);
       barEl.style.width = `${Math.round(((MAIN_TEXT.length + j) / totalChars) * 100)}%`;
-      timers.push(setTimeout(() => typeSub(j + 1), SUB_SPEED_MS));
+      timers.push(setTimeout(() => typeSub(j + 1), SUB_STEP_MS));
     } else {
       timers.push(setTimeout(finish, HOLD_AFTER_MS));
     }
   }
 
-  function typeMain() {
+  function scrambleStep() {
     if (done) return;
     if (i <= MAIN_TEXT.length) {
-      typedEl.textContent = MAIN_TEXT.slice(0, i);
+      const locked = MAIN_TEXT.slice(0, i);
+      let tail = "";
+      const scrambleLen = Math.min(3, MAIN_TEXT.length - i);
+      for (let k = 0; k < scrambleLen; k++) {
+        const ch = MAIN_TEXT[i + k];
+        tail += ch === " " ? " " : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+      }
+      typedEl.textContent = locked + tail;
       barEl.style.width = `${Math.round((i / totalChars) * 100)}%`;
+      if (i > 0 && MAIN_TEXT[i - 1] !== " ") playClick();
       i++;
-      timers.push(setTimeout(typeMain, MAIN_SPEED_MS));
+      timers.push(setTimeout(scrambleStep, MAIN_STEP_MS));
     } else {
-      timers.push(setTimeout(() => typeSub(0), 260));
+      typedEl.textContent = MAIN_TEXT;
+      if (titleEl) titleEl.classList.add("glitch-done");
+      timers.push(setTimeout(() => typeSub(0), 220));
     }
   }
 
-  timers.push(setTimeout(typeMain, 260));
+  timers.push(setTimeout(scrambleStep, 220));
 })();
