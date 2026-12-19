@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HackingTool Web Console — Authorized Security Toolkit</title>
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <!-- Welcome Typewriter Splash Screen -->
@@ -95,7 +95,6 @@
         </button>
         <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false">
           <span class="tab-icon">🗺</span> Roadmap
-          <span class="count-pill" id="roadmapTabPill">5</span>
         </button>
         <button class="nav-tab" data-tab="commands" role="tab" aria-selected="false">
           <span class="tab-icon">⌨</span> Commands
@@ -214,21 +213,8 @@
       <!-- ==================== ROADMAP VIEW ==================== -->
       <section id="view-roadmap" class="view">
         <div class="panel-hero" style="margin-bottom:16px">
-          <div class="notes-header" style="margin-bottom:8px">
-            <div>
-              <h2>🗺 Simple Learning Roadmaps</h2>
-              <p class="muted-text" style="margin:0">Easy, step-by-step guides in simple words — tick each step to save your progress in this browser.</p>
-            </div>
-            <div class="btn-group">
-              <span class="badge-accent" id="roadmapOverallBadge">0% complete</span>
-              <button class="btn-ghost" id="roadmapResetBtn">Reset Progress</button>
-            </div>
-          </div>
-
-          <div class="strength-bar-bg" style="margin:8px 0 14px">
-            <div id="roadmapOverallBar" class="strength-bar-fill" style="background:linear-gradient(90deg,var(--accent),var(--cyan))"></div>
-          </div>
-
+          <h2 style="margin:0 0 6px">🗺 Career &amp; Learning Roadmaps <span class="badge-accent" style="vertical-align:middle">roadmap.sh style</span></h2>
+          <p class="muted-text" style="margin:0 0 14px">Simple step-by-step future guides — see what to learn, how to prepare for jobs, and where each path can take you.</p>
           <div id="roadmapTrackTabs" class="roadmap-track-tabs" role="tablist" aria-label="Roadmap tracks"></div>
         </div>
 
@@ -394,10 +380,10 @@
   <!-- Toast -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="catalog-data.js?v=8"></script>
-  <script src="app.js?v=8"></script>
-  <script src="roadmap.js?v=8"></script>
-  <script src="commands.js?v=8"></script>
-  <script src="splash.js?v=8"></script>
+  <script src="catalog-data.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+  <script src="roadmap.js?v=9"></script>
+  <script src="commands.js?v=9"></script>
+  <script src="splash.js?v=9"></script>
 </body>
 </html>
