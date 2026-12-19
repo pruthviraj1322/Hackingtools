@@ -2042,3 +2042,72 @@ input:focus, textarea:focus, select:focus {
 body.splash-lock {
   overflow: hidden;
 }
+
+/* ==================== Hacker Background Layers ==================== */
+.splash-matrix {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.splash-bg-term {
+  position: absolute;
+  inset: 24px 28px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.65;
+  color: rgba(52, 211, 153, 0.26);
+  white-space: pre-wrap;
+  overflow: hidden;
+  pointer-events: none;
+  text-align: left;
+  user-select: none;
+  mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.22) 22%, rgba(0,0,0,0.95) 85%);
+}
+
+.splash-hacker-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(560px, 92vw);
+  transform: translate(-50%, -44%);
+  opacity: 0.42;
+  pointer-events: none;
+  filter: drop-shadow(0 0 28px rgba(34, 211, 238, 0.22));
+  animation: hackerPulse 1.8s ease-in-out infinite alternate;
+}
+
+.splash-hacker-art .scr-line {
+  animation: codeFlicker 0.55s steps(2, end) infinite;
+}
+
+@keyframes hackerPulse {
+  from { opacity: 0.34; transform: translate(-50%, -44%) scale(0.99); }
+  to { opacity: 0.52; transform: translate(-50%, -44%) scale(1.01); }
+}
+
+@keyframes codeFlicker {
+  0% { opacity: 0.35; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+.splash-content {
+  z-index: 2;
+}
+
+.splash-title {
+  text-transform: uppercase;
+  text-shadow: 0 0 28px rgba(0, 0, 0, 0.95), 0 0 26px rgba(34, 211, 238, 0.42);
+}
+
+.splash-sub {
+  text-shadow: 0 0 14px rgba(0, 0, 0, 0.95);
+}
+
+.splash-skip {
+  z-index: 5;
+}
