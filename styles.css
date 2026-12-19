@@ -1916,7 +1916,7 @@ input:focus, textarea:focus, select:focus {
   place-items: center;
   padding: 24px;
   opacity: 1;
-  transition: opacity 0.65s ease, visibility 0.65s ease;
+  transition: opacity 0.9s ease, visibility 0.9s ease;
 }
 
 .welcome-splash.fade-out {
@@ -2170,7 +2170,7 @@ body.splash-lock {
   inset: 0;
   border-radius: 50%;
   background: conic-gradient(from 0deg, rgba(34, 211, 238, 0.22), rgba(52, 211, 153, 0.06) 45deg, transparent 78deg);
-  animation: radarSpin 4.5s linear infinite;
+  animation: radarSpin 8s linear infinite;
 }
 
 @keyframes radarSpin {
@@ -2312,4 +2312,82 @@ body.splash-lock {
   .splash-boot-log {
     display: none;
   }
+}
+
+/* ==================== Branding Credit & Footer ==================== */
+.splash-credit {
+  margin-top: 22px;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.95);
+}
+
+.splash-credit strong {
+  color: #e2e8f0;
+}
+
+.splash-credit span {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.site-footer {
+  margin-top: 32px;
+  border-top: 1px solid var(--border);
+  background: rgba(8, 12, 20, 0.85);
+}
+
+.footer-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.footer-author {
+  color: #e9d5ff;
+  font-weight: 700;
+}
+
+.footer-inst {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.footer-links a {
+  color: #a5f3fc;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+}
+
+.footer-links code {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #dbeafe;
+}
+
+.footer-sep {
+  color: var(--text-dim);
 }

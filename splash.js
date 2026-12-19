@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  // ==================== 6. Live Header Clock (always runs) ====================
+  // ==================== Live Header Clock (always runs) ====================
   const clockEl = document.getElementById("liveClock");
   function updateClock() {
     if (!clockEl) return;
@@ -20,7 +20,6 @@
   const subEl = document.getElementById("splashSub");
   const barEl = document.getElementById("splashBar");
   const skipBtn = document.getElementById("splashSkipBtn");
-  const soundBtn = document.getElementById("splashSoundBtn");
   const matrixCanvas = document.getElementById("splashMatrix");
   const bgTerm = document.getElementById("splashBgTerm");
   const bootLogEl = document.getElementById("splashBootLog");
@@ -32,9 +31,9 @@
   const MAIN_TEXT = "WELCOME TO HACKING TOOLS LAB";
   const SUB_TEXT = "AUTHORIZED SECURITY TESTING · PRACTICE LAB · 215+ TOOLS";
   const GLYPHS = "01#$%@&*X9Z7K<>";
-  const MAIN_STEP_MS = 82;
-  const SUB_STEP_MS = 26;
-  const HOLD_AFTER_MS = 1050;
+  const MAIN_STEP_MS = 135; // comfortable slow-medium pace
+  const SUB_STEP_MS = 45;
+  const HOLD_AFTER_MS = 2200; // pause so visitors can read clearly
 
   const BG_LINES = [
     "[*] kali@lab:~$ systemctl status sandbox-net",
@@ -68,42 +67,7 @@
   const timers = [];
   let matrixInterval = null;
 
-  // ==================== 5. Optional Mechanical Key Click Sound ====================
-  let soundOn = false;
-  let audioCtx = null;
-
-  function playClick() {
-    if (!soundOn || done) return;
-    try {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        audioCtx = new AC();
-      }
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(620 + Math.random() * 220, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.032);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.035);
-    } catch {}
-  }
-
-  if (soundBtn) {
-    soundBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      soundOn = !soundOn;
-      soundBtn.textContent = soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
-      if (soundOn) playClick();
-    });
-  }
-
-  // ==================== 4. Mouse-Move Parallax & Cursor Glow ====================
+  // ==================== Mouse-Move Parallax & Cursor Glow ====================
   function onMouseMove(e) {
     if (done) return;
     const nx = (e.clientX / window.innerWidth) - 0.5;
@@ -120,7 +84,7 @@
 
   document.body.classList.add("splash-lock");
 
-  // ==================== Matrix Code Rain ====================
+  // ==================== Matrix Code Rain (slower & smoother) ====================
   if (matrixCanvas && matrixCanvas.getContext) {
     const ctx = matrixCanvas.getContext("2d");
     const chars = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%@*<>{}[]";
@@ -148,10 +112,10 @@
         if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) drops[i] = 0;
         drops[i]++;
       }
-    }, 55);
+    }, 75);
   }
 
-  // ==================== Background Hacker Terminal Typing ====================
+  // ==================== Background Hacker Terminal Typing (slower) ====================
   if (bgTerm) {
     let lineIdx = 0;
     let charIdx = 0;
@@ -160,23 +124,23 @@
     function tickBg() {
       if (done) return;
       const curLine = BG_LINES[lineIdx % BG_LINES.length];
-      charIdx += 2;
+      charIdx += 1;
       if (charIdx >= curLine.length) {
         committed.push(curLine);
         if (committed.length > 22) committed.shift();
         lineIdx++;
         charIdx = 0;
         bgTerm.textContent = committed.join("\n") + "\n";
-        timers.push(setTimeout(tickBg, 85));
+        timers.push(setTimeout(tickBg, 180));
       } else {
         bgTerm.textContent = committed.join("\n") + (committed.length ? "\n" : "") + curLine.slice(0, charIdx) + "_";
-        timers.push(setTimeout(tickBg, 24));
+        timers.push(setTimeout(tickBg, 46));
       }
     }
     tickBg();
   }
 
-  // ==================== 3. Live Kali-Style [ OK ] Boot Log ====================
+  // ==================== Live Kali-Style [ OK ] Boot Log ====================
   if (bootLogEl) {
     BOOT_ITEMS.forEach((msg, idx) => {
       timers.push(setTimeout(() => {
@@ -185,7 +149,7 @@
         row.className = "boot-row";
         row.innerHTML = `<span class="boot-ok">[ OK ]</span>${msg}`;
         bootLogEl.appendChild(row);
-      }, 350 + idx * 520));
+      }, 500 + idx * 950));
     });
   }
 
@@ -197,15 +161,12 @@
     if (matrixInterval) clearInterval(matrixInterval);
     document.removeEventListener("mousemove", onMouseMove);
     document.removeEventListener("keydown", onKey);
-    if (audioCtx && audioCtx.close) {
-      try { audioCtx.close(); } catch {}
-    }
     barEl.style.width = "100%";
     splash.classList.add("fade-out");
     document.body.classList.remove("splash-lock");
     setTimeout(() => {
       if (splash.parentNode) splash.parentNode.removeChild(splash);
-    }, 700);
+    }, 950);
   }
 
   function onKey(e) {
@@ -218,7 +179,7 @@
   if (skipBtn) skipBtn.addEventListener("click", finish);
   document.addEventListener("keydown", onKey);
 
-  // ==================== 1. Decrypt / Glitch Headline Typewriter ====================
+  // ==================== Decrypt / Glitch Headline Typewriter ====================
   const totalChars = MAIN_TEXT.length + SUB_TEXT.length;
   let i = 0;
 
@@ -245,15 +206,14 @@
       }
       typedEl.textContent = locked + tail;
       barEl.style.width = `${Math.round((i / totalChars) * 100)}%`;
-      if (i > 0 && MAIN_TEXT[i - 1] !== " ") playClick();
       i++;
       timers.push(setTimeout(scrambleStep, MAIN_STEP_MS));
     } else {
       typedEl.textContent = MAIN_TEXT;
       if (titleEl) titleEl.classList.add("glitch-done");
-      timers.push(setTimeout(() => typeSub(0), 220));
+      timers.push(setTimeout(() => typeSub(0), 400));
     }
   }
 
-  timers.push(setTimeout(scrambleStep, 220));
+  timers.push(setTimeout(scrambleStep, 350));
 })();
