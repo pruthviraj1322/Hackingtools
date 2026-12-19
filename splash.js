@@ -29,7 +29,7 @@
   if (!splash || !typedEl || !subEl || !barEl) return;
 
   const MAIN_TEXT = "WELCOME TO HACKING TOOLS LAB";
-  const SUB_TEXT = "AUTHORIZED SECURITY TESTING · PRACTICE LAB · 215+ TOOLS";
+  const SUB_TEXT = "AUTHORIZED SECURITY TESTING · ROADMAPS · 215+ TOOLS";
   const GLYPHS = "01#$%@&*X9Z7K<>";
   const MAIN_STEP_MS = 135; // comfortable slow-medium pace
   const SUB_STEP_MS = 45;
@@ -56,10 +56,10 @@
 
   const BOOT_ITEMS = [
     "Authorization Scope: LAB ONLY",
-    "Sandbox Network: ISOLATED",
+    "Sandbox Mode: EDUCATIONAL",
     "Tool Catalog: 215 TOOLS LOADED",
     "Command Guide: ERROR FIXES READY",
-    "Practice Lab: 10 MISSIONS ONLINE",
+    "Learning Roadmaps: 5 TRACKS ONLINE",
     "Console Status: READY",
   ];
 

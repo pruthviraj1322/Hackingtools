@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HackingTool Web Console — Authorized Security Toolkit</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <!-- Welcome Typewriter Splash Screen -->
@@ -93,9 +93,9 @@
         <button class="nav-tab" data-tab="recommender" role="tab" aria-selected="false">
           <span class="tab-icon">🧠</span> Recommender
         </button>
-        <button class="nav-tab" data-tab="lab" role="tab" aria-selected="false">
-          <span class="tab-icon">💻</span> Practice Lab
-          <span class="count-pill" id="labProgressPill">0/10</span>
+        <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false">
+          <span class="tab-icon">🗺</span> Roadmap
+          <span class="count-pill" id="roadmapTabPill">5</span>
         </button>
         <button class="nav-tab" data-tab="commands" role="tab" aria-selected="false">
           <span class="tab-icon">⌨</span> Commands
@@ -211,85 +211,28 @@
         <div id="recResults" class="rec-results"></div>
       </section>
 
-      <!-- ==================== PRACTICE LAB VIEW ==================== -->
-      <section id="view-lab" class="view">
-        <div class="lab-layout">
-          <!-- Left: Missions -->
-          <aside class="lab-sidebar">
-            <div class="sidebar-header">
-              <h2>Practice Missions</h2>
-              <span class="badge-accent" id="labXpBadge">0 XP</span>
+      <!-- ==================== ROADMAP VIEW ==================== -->
+      <section id="view-roadmap" class="view">
+        <div class="panel-hero" style="margin-bottom:16px">
+          <div class="notes-header" style="margin-bottom:8px">
+            <div>
+              <h2>🗺 Simple Learning Roadmaps</h2>
+              <p class="muted-text" style="margin:0">Easy, step-by-step guides in simple words — tick each step to save your progress in this browser.</p>
             </div>
-            <p class="muted-text" style="margin-bottom:10px">
-              Simulated virtual target (<code>10.10.10.5</code> / <code>lab.local</code>). Zero real network traffic — safe to practice real command syntax!
-            </p>
-            <div class="strength-bar-bg" style="margin:0 0 12px">
-              <div id="labProgressBar" class="strength-bar-fill" style="background:linear-gradient(90deg,var(--accent),var(--cyan))"></div>
-            </div>
-            <div id="labMissionList" class="mission-list"></div>
-            <button class="btn-ghost" id="labResetProgressBtn" style="width:100%;margin-top:12px">Reset Progress</button>
-          </aside>
-
-          <!-- Right: Mission Brief + Interactive Terminal -->
-          <div class="lab-main">
-            <div class="lab-mission-card" id="labActiveMission"></div>
-
-            <div class="terminal-shell">
-              <div class="terminal-topbar">
-                <div class="term-dots" aria-hidden="true">
-                  <span class="td red"></span>
-                  <span class="td amber"></span>
-                  <span class="td green"></span>
-                </div>
-                <span class="term-title">kali@practice-lab:~/engagement — simulated shell</span>
-                <div class="btn-group">
-                  <button class="btn-link" id="labNanoBtn">nano</button>
-                  <button class="btn-link" id="labShowHelpBtn">help</button>
-                  <button class="btn-link" id="labClearTermBtn">clear</button>
-                </div>
-              </div>
-              <div id="terminalOutput" class="terminal-output" aria-live="polite"></div>
-              <form id="terminalForm" class="terminal-input-row" autocomplete="off">
-                <span class="term-prompt">kali@lab:~$</span>
-                <input
-                  type="text"
-                  id="terminalInput"
-                  placeholder="Type a command (e.g. help, ls -la, sudo nmap -sV 10.10.10.5)…"
-                  spellcheck="false"
-                />
-                <button type="submit" class="btn-primary term-run-btn">Run ↵</button>
-              </form>
-            </div>
-
-            <div class="lab-quick-cmds">
-              <span class="hint">Quick try:</span>
-              <button class="chip-btn" data-tcmd="help">help</button>
-              <button class="chip-btn" data-tcmd="ls">ls</button>
-              <button class="chip-btn" data-tcmd="nmap -sV 10.10.10.5">nmap -sV 10.10.10.5</button>
-              <button class="chip-btn" data-tcmd="subfinder -d lab.local">subfinder -d lab.local</button>
-              <button class="chip-btn" data-tcmd="dig TXT lab.local">dig TXT lab.local</button>
-              <button class="chip-btn" data-tcmd="ffuf -u http://10.10.10.5/FUZZ">ffuf -u http://10.10.10.5/FUZZ</button>
-              <button class="chip-btn" data-tcmd="curl -I http://10.10.10.5">curl -I http://10.10.10.5</button>
-              <button class="chip-btn" data-tcmd="cat access.log">cat access.log</button>
-              <button class="chip-btn" data-tcmd="ls -la">ls -la</button>
-              <button class="chip-btn" data-tcmd="audit-headers http://10.10.10.5">audit-headers</button>
-              <button class="chip-btn" data-tcmd="jwt-check session.jwt">jwt-check</button>
-              <button class="chip-btn" data-tcmd="sqli-lesson">sqli-lesson</button>
-            </div>
-
-            <!-- Ethical Hacker Learning Roadmap -->
-            <div class="card-panel roadmap-panel">
-              <div class="notes-header" style="margin-bottom:8px">
-                <div>
-                  <h2>🎓 Ethical Hacker Learning Roadmap</h2>
-                  <p class="muted-text" style="margin:0">Step-by-step practical checklist (saved in your browser). Tick each topic as you practice it.</p>
-                </div>
-                <span class="badge-accent" id="roadmapPill">0/15 done</span>
-              </div>
-              <div id="roadmapGrid" class="roadmap-grid"></div>
+            <div class="btn-group">
+              <span class="badge-accent" id="roadmapOverallBadge">0% complete</span>
+              <button class="btn-ghost" id="roadmapResetBtn">Reset Progress</button>
             </div>
           </div>
+
+          <div class="strength-bar-bg" style="margin:8px 0 14px">
+            <div id="roadmapOverallBar" class="strength-bar-fill" style="background:linear-gradient(90deg,var(--accent),var(--cyan))"></div>
+          </div>
+
+          <div id="roadmapTrackTabs" class="roadmap-track-tabs" role="tablist" aria-label="Roadmap tracks"></div>
         </div>
+
+        <div id="roadmapDetail"></div>
       </section>
 
       <!-- ==================== COMMANDS REFERENCE VIEW ==================== -->
@@ -401,31 +344,6 @@
     </footer>
   </div>
 
-  <!-- Built-in nano Editor Modal -->
-  <div id="nanoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="nanoTitle">
-    <div class="modal-backdrop" id="nanoBackdrop"></div>
-    <div class="modal-dialog" style="width:min(760px,100%)">
-      <div class="modal-header" style="background:#101727;padding:12px 18px">
-        <div>
-          <span class="modal-cat" style="font-family:var(--mono)">GNU nano 8.0 (browser sandbox)</span>
-          <h2 id="nanoTitle" style="font-family:var(--mono);font-size:16px">untitled.txt</h2>
-        </div>
-        <button class="icon-btn" id="nanoCloseBtn" aria-label="Close editor">✕</button>
-      </div>
-      <div class="modal-body" style="padding:14px 18px;gap:10px">
-        <input type="text" id="nanoFilename" placeholder="Filename (e.g. my-notes.txt)" style="font-family:var(--mono)" />
-        <textarea id="nanoContent" rows="13" spellcheck="false" placeholder="Write notes, wordlists, or findings here…" style="background:#06090f;color:#e2e8f0;line-height:1.55"></textarea>
-        <div class="util-actions" style="margin:0;justify-content:space-between">
-          <span class="hint">Saved persistently in browser localStorage — read anytime with <code>cat &lt;file&gt;</code></span>
-          <div class="btn-group">
-            <button class="btn-ghost" id="nanoCancelBtn">Cancel</button>
-            <button class="btn-primary" id="nanoSaveBtn">^O Save File</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Tool Detail Modal -->
   <div id="toolModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-backdrop" id="modalBackdrop"></div>
@@ -476,10 +394,10 @@
   <!-- Toast -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="catalog-data.js?v=7"></script>
-  <script src="app.js?v=7"></script>
-  <script src="lab.js?v=7"></script>
-  <script src="commands.js?v=7"></script>
-  <script src="splash.js?v=7"></script>
+  <script src="catalog-data.js?v=8"></script>
+  <script src="app.js?v=8"></script>
+  <script src="roadmap.js?v=8"></script>
+  <script src="commands.js?v=8"></script>
+  <script src="splash.js?v=8"></script>
 </body>
 </html>
