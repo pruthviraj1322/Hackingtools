@@ -4,9 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HackingTool Web Console — Authorized Security Toolkit</title>
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
+  <!-- Welcome Typewriter Splash Screen -->
+  <div id="welcomeSplash" class="welcome-splash" aria-label="Welcome intro">
+    <div class="splash-grid" aria-hidden="true"></div>
+    <div class="splash-content">
+      <div class="splash-logo">HT</div>
+      <div class="splash-kicker">[ INITIALIZING ENVIRONMENT ]</div>
+      <h1 class="splash-title">
+        <span id="splashTyped"></span><span class="splash-cursor" aria-hidden="true"></span>
+      </h1>
+      <p id="splashSub" class="splash-sub"></p>
+      <div class="splash-bar-wrap" aria-hidden="true">
+        <div id="splashBar" class="splash-bar-fill"></div>
+      </div>
+    </div>
+    <button type="button" id="splashSkipBtn" class="splash-skip">Skip ↵</button>
+  </div>
+
   <div class="app-shell">
     <!-- Top Header -->
     <header class="topbar">
@@ -391,9 +408,10 @@
   <!-- Toast -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="catalog-data.js?v=3"></script>
-  <script src="app.js?v=3"></script>
-  <script src="lab.js?v=3"></script>
-  <script src="commands.js?v=3"></script>
+  <script src="catalog-data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
+  <script src="lab.js?v=4"></script>
+  <script src="commands.js?v=4"></script>
+  <script src="splash.js?v=4"></script>
 </body>
 </html>
