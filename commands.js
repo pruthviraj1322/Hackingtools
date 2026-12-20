@@ -166,7 +166,7 @@
     if (!listWrap) return;
 
     const q = ($("cmdSearchInput").value || "").trim().toLowerCase();
-    const cat = $("cmdCatSelect").value;
+    const cat = $("cmdCatSelect").value || "all";
     const target = $("cmdTargetInput").value;
     const onlyUsage = $("cmdOnlyUsage").checked;
     const onlyInstall = $("cmdOnlyInstall").checked;

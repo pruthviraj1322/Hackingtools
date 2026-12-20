@@ -1916,7 +1916,8 @@ input:focus, textarea:focus, select:focus {
   place-items: center;
   padding: 24px;
   opacity: 1;
-  transition: opacity 0.9s ease, visibility 0.9s ease;
+  overflow: hidden;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
 }
 
 .welcome-splash.fade-out {
@@ -2170,7 +2171,7 @@ body.splash-lock {
   inset: 0;
   border-radius: 50%;
   background: conic-gradient(from 0deg, rgba(34, 211, 238, 0.22), rgba(52, 211, 153, 0.06) 45deg, transparent 78deg);
-  animation: radarSpin 8s linear infinite;
+  animation: radarSpin 6.2s linear infinite;
 }
 
 @keyframes radarSpin {

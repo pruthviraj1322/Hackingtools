@@ -31,9 +31,9 @@
   const MAIN_TEXT = "WELCOME TO HACKING TOOLS LAB";
   const SUB_TEXT = "AUTHORIZED SECURITY TESTING · ROADMAPS · 215+ TOOLS";
   const GLYPHS = "01#$%@&*X9Z7K<>";
-  const MAIN_STEP_MS = 135; // comfortable slow-medium pace
-  const SUB_STEP_MS = 45;
-  const HOLD_AFTER_MS = 2200; // pause so visitors can read clearly
+  const MAIN_STEP_MS = 105; // slightly faster smooth pace
+  const SUB_STEP_MS = 34;
+  const HOLD_AFTER_MS = 1600;
 
   const BG_LINES = [
     "[*] kali@lab:~$ systemctl status sandbox-net",
@@ -66,6 +66,7 @@
   let done = false;
   const timers = [];
   let matrixInterval = null;
+  let resizeHandler = null;
 
   // ==================== Mouse-Move Parallax & Cursor Glow ====================
   function onMouseMove(e) {
@@ -98,7 +99,8 @@
       drops = Array.from({ length: cols }, () => Math.floor(Math.random() * 25));
     }
     resizeMatrix();
-    window.addEventListener("resize", resizeMatrix);
+    resizeHandler = resizeMatrix;
+    window.addEventListener("resize", resizeHandler);
 
     matrixInterval = setInterval(() => {
       if (done) return;
@@ -112,7 +114,7 @@
         if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) drops[i] = 0;
         drops[i]++;
       }
-    }, 75);
+    }, 60);
   }
 
   // ==================== Background Hacker Terminal Typing (slower) ====================
@@ -131,10 +133,10 @@
         lineIdx++;
         charIdx = 0;
         bgTerm.textContent = committed.join("\n") + "\n";
-        timers.push(setTimeout(tickBg, 180));
+        timers.push(setTimeout(tickBg, 130));
       } else {
         bgTerm.textContent = committed.join("\n") + (committed.length ? "\n" : "") + curLine.slice(0, charIdx) + "_";
-        timers.push(setTimeout(tickBg, 46));
+        timers.push(setTimeout(tickBg, 34));
       }
     }
     tickBg();
@@ -149,7 +151,7 @@
         row.className = "boot-row";
         row.innerHTML = `<span class="boot-ok">[ OK ]</span>${msg}`;
         bootLogEl.appendChild(row);
-      }, 500 + idx * 950));
+      }, 360 + idx * 700));
     });
   }
 
@@ -159,6 +161,7 @@
     done = true;
     timers.forEach((t) => clearTimeout(t));
     if (matrixInterval) clearInterval(matrixInterval);
+    if (resizeHandler) window.removeEventListener("resize", resizeHandler);
     document.removeEventListener("mousemove", onMouseMove);
     document.removeEventListener("keydown", onKey);
     barEl.style.width = "100%";
@@ -166,7 +169,7 @@
     document.body.classList.remove("splash-lock");
     setTimeout(() => {
       if (splash.parentNode) splash.parentNode.removeChild(splash);
-    }, 950);
+    }, 750);
   }
 
   function onKey(e) {
@@ -211,9 +214,9 @@
     } else {
       typedEl.textContent = MAIN_TEXT;
       if (titleEl) titleEl.classList.add("glitch-done");
-      timers.push(setTimeout(() => typeSub(0), 400));
+      timers.push(setTimeout(() => typeSub(0), 280));
     }
   }
 
-  timers.push(setTimeout(scrambleStep, 350));
+  timers.push(setTimeout(scrambleStep, 260));
 })();
