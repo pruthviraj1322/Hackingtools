@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HackingTool Web Console — Authorized Security Toolkit</title>
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <!-- Welcome Typewriter Splash Screen -->
@@ -59,7 +59,7 @@
     <div class="splash-grid" aria-hidden="true"></div>
     <div class="splash-content">
       <div class="splash-logo">HT</div>
-      <div class="splash-kicker">[ INITIALIZING ENVIRONMENT ]</div>
+      <div id="splashKicker" class="splash-kicker">[ INITIALIZING ENVIRONMENT ]</div>
       <h1 class="splash-title">
         <span id="splashTyped"></span><span class="splash-cursor" aria-hidden="true"></span>
       </h1>
@@ -67,7 +67,7 @@
       <div class="splash-bar-wrap" aria-hidden="true">
         <div id="splashBar" class="splash-bar-fill"></div>
       </div>
-      <div class="splash-credit">Built by <strong>Pruthviraj Chauhan</strong> · <span>IANT Palanpur</span></div>
+      <div class="splash-credit"><span id="splashCreditBy">Built by</span> <strong>Pruthviraj Chauhan</strong> · <span>IANT Palanpur</span></div>
     </div>
     <div id="splashBootLog" class="splash-boot-log" aria-hidden="true"></div>
     <div class="splash-controls">
@@ -81,35 +81,43 @@
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">HT</div>
         <div>
-          <h1 class="brand-title">HackingTool <span class="badge-accent">Web Console</span></h1>
+          <h1 class="brand-title">HackingTool <span id="brandBadge" class="badge-accent">Web Console</span></h1>
           <p class="brand-sub" id="metaSummary">Loading catalog…</p>
         </div>
       </div>
 
       <nav class="nav-tabs" role="tablist" aria-label="Main sections">
         <button class="nav-tab active" data-tab="catalog" role="tab" aria-selected="true">
-          <span class="tab-icon">🗂</span> Catalog
+          <span class="tab-icon">🗂</span> <span id="tabLabelCatalog">Catalog</span>
         </button>
         <button class="nav-tab" data-tab="recommender" role="tab" aria-selected="false">
-          <span class="tab-icon">🧠</span> Recommender
+          <span class="tab-icon">🧠</span> <span id="tabLabelRecommender">Recommender</span>
         </button>
         <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false">
-          <span class="tab-icon">🗺</span> Roadmap
+          <span class="tab-icon">🗺</span> <span id="tabLabelRoadmap">Roadmap</span>
         </button>
         <button class="nav-tab" data-tab="commands" role="tab" aria-selected="false">
-          <span class="tab-icon">⌨</span> Commands
+          <span class="tab-icon">⌨</span> <span id="tabLabelCommands">Commands</span>
         </button>
         <button class="nav-tab" data-tab="notes" role="tab" aria-selected="false">
-          <span class="tab-icon">📋</span> Notes &amp; Report
+          <span class="tab-icon">📋</span> <span id="tabLabelNotes">Notes &amp; Report</span>
           <span class="count-pill" id="notesCount">0</span>
         </button>
       </nav>
 
       <div class="header-right">
         <span class="clock-pill" id="liveClock" title="Live system clock (IST / UTC)">--:--:-- IST</span>
-        <span class="safe-pill" title="Offline reference &amp; roadmaps. Commands are copy-only for authorized targets.">
-          <span class="dot-green pulse-dot"></span> LAB READY · Authorized Only
+        <span id="safePill" class="safe-pill" title="Offline reference &amp; roadmaps. Commands are copy-only for authorized targets.">
+          <span class="dot-green pulse-dot"></span> <span id="safePillText">LAB READY · Authorized Only</span>
         </span>
+        <label class="lang-wrap" title="Change Language / भाषा चुनें / ભાષા બદલો">
+          <span aria-hidden="true">🌐</span>
+          <select id="langSelect" class="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="gu">ગુજરાતી</option>
+          </select>
+        </label>
       </div>
     </header>
 
@@ -121,29 +129,29 @@
           <!-- Sidebar -->
           <aside class="sidebar">
             <div class="sidebar-header">
-              <h2>Categories</h2>
+              <h2 id="catSidebarHeading">Categories</h2>
               <button class="btn-link" id="resetFiltersBtn">Reset</button>
             </div>
             <div id="categoryList" class="category-list"></div>
 
             <div class="sidebar-section">
-              <h3>Quick Filters</h3>
+              <h3 id="quickFiltersHeading">Quick Filters</h3>
               <label class="check-row">
                 <input type="checkbox" id="filterHasUsage" />
-                <span>Has usage cheatsheet</span>
+                <span id="lblHasUsage">Has usage cheatsheet</span>
               </label>
               <label class="check-row">
                 <input type="checkbox" id="filterHasInstall" />
-                <span>Has install commands</span>
+                <span id="lblHasInstall">Has install commands</span>
               </label>
               <label class="check-row">
                 <input type="checkbox" id="filterFavorites" />
-                <span>Favorites only (<span id="favCount">0</span>)</span>
+                <span><span id="lblFavOnly">Favorites only</span> (<span id="favCount">0</span>)</span>
               </label>
             </div>
 
             <div class="sidebar-section">
-              <h3>Popular Tags</h3>
+              <h3 id="popularTagsHeading">Popular Tags</h3>
               <div id="topTags" class="tag-cloud"></div>
             </div>
           </aside>
@@ -162,7 +170,7 @@
                 <button id="clearSearchBtn" class="icon-btn hidden" title="Clear search">✕</button>
               </div>
               <div class="target-box" title="Optional lab target host substituted into copyable cheatsheet commands">
-                <span class="target-label">Lab Target:</span>
+                <span id="labTargetLbl" class="target-label">Lab Target:</span>
                 <input type="text" id="globalTargetInput" placeholder="e.g. 10.10.10.5" />
               </div>
             </div>
@@ -175,8 +183,8 @@
             <div id="toolGrid" class="tool-grid"></div>
             <div id="emptyState" class="empty-state hidden">
               <div class="empty-icon">🔍</div>
-              <h3>No matching tools found</h3>
-              <p>Try a broader keyword, clear a tag filter, or ask the <button class="btn-link" data-jump="recommender">Recommender</button>.</p>
+              <h3 id="emptyTitle">No matching tools found</h3>
+              <p><span id="emptyDescPrefix">Try a broader keyword, clear a tag filter, or ask the</span> <button id="emptyJumpRec" class="btn-link" data-jump="recommender">Recommender</button>.</p>
             </div>
           </div>
         </div>
@@ -185,8 +193,8 @@
       <!-- ==================== RECOMMENDER VIEW ==================== -->
       <section id="view-recommender" class="view">
         <div class="panel-hero">
-          <h2>Smart Tool Recommender</h2>
-          <p>Describe what you want to do on your authorized lab target in plain English. Scoring runs 100% locally against the catalog, tags, and cheatsheets.</p>
+          <h2 id="recHeading">Smart Tool Recommender</h2>
+          <p id="recSub">Describe what you want to do on your authorized lab target in plain English. Scoring runs 100% locally against the catalog, tags, and cheatsheets.</p>
           <div class="rec-input-row">
             <input
               type="text"
@@ -213,8 +221,8 @@
       <!-- ==================== ROADMAP VIEW ==================== -->
       <section id="view-roadmap" class="view">
         <div class="panel-hero" style="margin-bottom:16px">
-          <h2 style="margin:0 0 6px">🗺 Career &amp; Learning Roadmaps <span class="badge-accent" style="vertical-align:middle">roadmap.sh style</span></h2>
-          <p class="muted-text" style="margin:0 0 14px">Simple step-by-step future guides — see what to learn, how to prepare for jobs, and where each path can take you.</p>
+          <h2 style="margin:0 0 6px">🗺 <span id="rmHeadingText">Career &amp; Learning Roadmaps</span> <span id="rmStyleBadge" class="badge-accent" style="vertical-align:middle">roadmap.sh style</span></h2>
+          <p id="rmSubText" class="muted-text" style="margin:0 0 14px">Simple step-by-step future guides — see what to learn, how to prepare for jobs, and where each path can take you.</p>
           <div id="roadmapTrackTabs" class="roadmap-track-tabs" role="tablist" aria-label="Roadmap tracks"></div>
         </div>
 
@@ -226,8 +234,8 @@
         <div class="panel-hero" style="margin-bottom:16px">
           <div class="notes-header" style="margin-bottom:6px">
             <div>
-              <h2>⌨ Complete Tool Commands &amp; Troubleshooting Guide</h2>
-              <p class="muted-text" style="margin:0">Every tool from the catalog with <strong>exact commands</strong>, <strong>how it works</strong>, and <strong>what to do when errors happen</strong> — strictly for authorized lab targets.</p>
+              <h2 id="cmdHeading">⌨ Complete Tool Commands &amp; Troubleshooting Guide</h2>
+              <p id="cmdSub" class="muted-text" style="margin:0">Every tool from the catalog with <strong>exact commands</strong>, <strong>how it works</strong>, and <strong>what to do when errors happen</strong> — strictly for authorized lab targets.</p>
             </div>
             <div class="btn-group">
               <button class="btn-ghost" id="cmdExpandAllBtn">Expand Visible</button>
@@ -244,7 +252,7 @@
               <option value="all">All Categories</option>
             </select>
             <div class="target-box" title="Auto-fill <target> / example.com in every command below">
-              <span class="target-label">Target:</span>
+              <span id="cmdTargetLbl" class="target-label">Target:</span>
               <input type="text" id="cmdTargetInput" placeholder="e.g. 10.10.10.5" />
             </div>
           </div>
@@ -252,8 +260,8 @@
           <div class="results-meta" style="margin:0">
             <span id="cmdCountText">Loading command guide…</span>
             <div class="util-actions" style="margin:0">
-              <label class="check-row" style="margin:0"><input type="checkbox" id="cmdOnlyUsage" /> <span>Has cheatsheet only</span></label>
-              <label class="check-row" style="margin:0"><input type="checkbox" id="cmdOnlyInstall" /> <span>Has install cmd only</span></label>
+              <label class="check-row" style="margin:0"><input type="checkbox" id="cmdOnlyUsage" /> <span id="lblCmdOnlyUsage">Has cheatsheet only</span></label>
+              <label class="check-row" style="margin:0"><input type="checkbox" id="cmdOnlyInstall" /> <span id="lblCmdOnlyInstall">Has install cmd only</span></label>
             </div>
           </div>
         </div>
@@ -265,17 +273,17 @@
       <section id="view-notes" class="view">
         <div class="notes-layout">
           <div class="card-panel">
-            <h2>Add Finding / Note</h2>
-            <p class="muted-text">Stored only in your browser's localStorage. Great for authorized labs, CTFs, and bug-bounty notes.</p>
+            <h2 id="notesAddHeading">Add Finding / Note</h2>
+            <p id="notesAddSub" class="muted-text">Stored only in your browser's localStorage. Great for authorized labs, CTFs, and bug-bounty notes.</p>
             <form id="noteForm" class="note-form">
-              <label class="field-label">Title *
+              <label class="field-label"><span id="lblNoteTitle">Title *</span>
                 <input type="text" id="noteTitle" required placeholder="e.g. Exposed .git directory on staging" />
               </label>
               <div class="split-2">
-                <label class="field-label">Target / Scope
+                <label class="field-label"><span id="lblNoteTarget">Target / Scope</span>
                   <input type="text" id="noteTarget" placeholder="e.g. https://lab.example.com" />
                 </label>
-                <label class="field-label">Severity
+                <label class="field-label"><span id="lblNoteSeverity">Severity</span>
                   <select id="noteSeverity">
                     <option value="Info">Info</option>
                     <option value="Low">Low</option>
@@ -285,22 +293,22 @@
                   </select>
                 </label>
               </div>
-              <label class="field-label">Tool Used
+              <label class="field-label"><span id="lblNoteTool">Tool Used</span>
                 <input type="text" id="noteTool" placeholder="e.g. nmap, ffuf, httpx" />
               </label>
-              <label class="field-label">Description &amp; Impact
+              <label class="field-label"><span id="lblNoteDesc">Description &amp; Impact</span>
                 <textarea id="noteDesc" rows="3" placeholder="What was observed and why it matters…"></textarea>
               </label>
-              <label class="field-label">Evidence / Command Output
+              <label class="field-label"><span id="lblNoteEvidence">Evidence / Command Output</span>
                 <textarea id="noteEvidence" rows="3" placeholder="Paste sanitized command or output snippet…"></textarea>
               </label>
-              <button type="submit" class="btn-primary">Save Finding</button>
+              <button type="submit" id="noteSubmitBtn" class="btn-primary">Save Finding</button>
             </form>
           </div>
 
           <div class="card-panel">
             <div class="notes-header">
-              <h2>Saved Findings</h2>
+              <h2 id="savedFindingsHeading">Saved Findings</h2>
               <div class="btn-group">
                 <button class="btn-secondary" id="exportMdBtn">Export Markdown</button>
                 <button class="btn-ghost" id="exportJsonBtn">Export JSON</button>
@@ -317,14 +325,14 @@
     <footer class="site-footer">
       <div class="footer-inner">
         <div class="footer-brand">
-          <strong>Hacking Tools Lab</strong> — Built by <span class="footer-author">Pruthviraj Chauhan</span>, <span class="footer-inst">IANT Palanpur</span>
+          <strong>Hacking Tools Lab</strong> — <span id="footerBuiltBy">Built by</span> <span class="footer-author">Pruthviraj Chauhan</span>, <span class="footer-inst">IANT Palanpur</span>
         </div>
         <div class="footer-links">
           <a href="https://github.com/pruthviraj1322/Hackingtools" target="_blank" rel="noopener noreferrer">↗ GitHub</a>
           <span class="footer-sep">·</span>
-          <span>Authorized Testing &amp; Education Only</span>
+          <span id="footerAuthText">Authorized Testing &amp; Education Only</span>
           <span class="footer-sep">·</span>
-          <span><code>/</code> Search · <code>Esc</code> Close</span>
+          <span><code>/</code> <span id="footerSearchTxt">Search</span> · <code>Esc</code> <span id="footerCloseTxt">Close</span></span>
         </div>
       </div>
     </footer>
@@ -352,25 +360,25 @@
         <div id="modalLinks" class="modal-links"></div>
 
         <div id="modalInstallSection" class="modal-section">
-          <h3>Install Commands <span class="hint">(Linux / Kali / macOS)</span></h3>
+          <h3><span id="modalInstallHeading">Install Commands</span> <span id="modalInstallHint" class="hint">(Linux / Kali / macOS)</span></h3>
           <div id="modalInstallList" class="cmd-list"></div>
         </div>
 
         <div id="modalRunSection" class="modal-section">
-          <h3>Run Commands</h3>
+          <h3 id="modalRunHeading">Run Commands</h3>
           <div id="modalRunList" class="cmd-list"></div>
         </div>
 
         <div id="modalUsageSection" class="modal-section">
           <div class="label-row">
-            <h3>Usage Cheatsheet</h3>
+            <h3 id="modalUsageHeading">Usage Cheatsheet</h3>
             <span class="hint" id="modalTargetHint"></span>
           </div>
           <div id="modalUsageList" class="cmd-list"></div>
         </div>
 
         <div id="modalNotesSection" class="modal-section lab-note-box">
-          <h3>🛡 Lab-Safe Notes</h3>
+          <h3 id="modalLabNotesHeading">🛡 Lab-Safe Notes</h3>
           <p id="modalLabNotes"></p>
         </div>
       </div>
@@ -380,10 +388,13 @@
   <!-- Toast -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="catalog-data.js?v=10"></script>
-  <script src="app.js?v=10"></script>
-  <script src="roadmap.js?v=10"></script>
-  <script src="commands.js?v=10"></script>
-  <script src="splash.js?v=10"></script>
+  <script src="catalog-data.js?v=11"></script>
+  <script src="i18n.js?v=11"></script>
+  <script src="roadmap-i18n.js?v=11"></script>
+  <script src="commands-i18n.js?v=11"></script>
+  <script src="app.js?v=11"></script>
+  <script src="roadmap.js?v=11"></script>
+  <script src="commands.js?v=11"></script>
+  <script src="splash.js?v=11"></script>
 </body>
 </html>

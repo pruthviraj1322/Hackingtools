@@ -28,8 +28,8 @@
 
   if (!splash || !typedEl || !subEl || !barEl) return;
 
-  const MAIN_TEXT = "WELCOME TO HACKING TOOLS LAB";
-  const SUB_TEXT = "AUTHORIZED SECURITY TESTING · ROADMAPS · 215+ TOOLS";
+  const MAIN_TEXT = window.HT_I18N ? window.HT_I18N.t("splashMain") : "WELCOME TO HACKING TOOLS LAB";
+  const SUB_TEXT = window.HT_I18N ? window.HT_I18N.t("splashSub") : "AUTHORIZED SECURITY TESTING · ROADMAPS · 215+ TOOLS";
   const GLYPHS = "01#$%@&*X9Z7K<>";
   const MAIN_STEP_MS = 105; // slightly faster smooth pace
   const SUB_STEP_MS = 34;

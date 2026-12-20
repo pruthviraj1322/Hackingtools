@@ -386,6 +386,14 @@
   ];
 
   const $ = (id) => document.getElementById(id);
+  function tr(key) { return window.HT_I18N ? window.HT_I18N.t(key) : key; }
+  function getLang() { return window.HT_I18N ? window.HT_I18N.getLang() : "en"; }
+  function localizedTrack(base) {
+    const lang = getLang();
+    if (lang === "en") return base;
+    const pack = window.HT_ROADMAP_I18N && window.HT_ROADMAP_I18N[lang] && window.HT_ROADMAP_I18N[lang][base.id];
+    return pack ? { ...base, ...pack } : base;
+  }
 
   function esc(str) {
     return String(str)
@@ -400,7 +408,8 @@
   function renderTabs() {
     const wrap = $("roadmapTrackTabs");
     if (!wrap) return;
-    wrap.innerHTML = TRACKS.map((t) => {
+    wrap.innerHTML = TRACKS.map((base) => {
+      const t = localizedTrack(base);
       const cls = `rm-track-btn ${t.warn ? "warn" : ""} ${activeId === t.id ? "active" : ""}`;
       return `
         <button type="button" class="${cls}" data-rm-track="${t.id}" role="tab" aria-selected="${activeId === t.id}">
@@ -423,19 +432,20 @@
   function renderDetail() {
     const wrap = $("roadmapDetail");
     if (!wrap) return;
-    const t = TRACKS.find((x) => x.id === activeId) || TRACKS[0];
+    const base = TRACKS.find((x) => x.id === activeId) || TRACKS[0];
+    const t = localizedTrack(base);
 
     const compareHtml = t.compare ? `
       <div class="rm-info-box" style="max-width:960px;margin:14px auto 0">
-        <h4>White Hat vs Grey Hat vs Black Hat (Easy Comparison)</h4>
+        <h4>${esc(tr("rmCompareTitle"))}</h4>
         <div style="overflow-x:auto">
           <table class="rm-compare-table">
             <thead>
               <tr>
-                <th>Type</th>
-                <th>Permission?</th>
-                <th>Goal</th>
-                <th>Legal Status</th>
+                <th>${esc(tr("rmColType"))}</th>
+                <th>${esc(tr("rmColPerm"))}</th>
+                <th>${esc(tr("rmColGoal"))}</th>
+                <th>${esc(tr("rmColLegal"))}</th>
               </tr>
             </thead>
             <tbody>
@@ -449,9 +459,9 @@
     wrap.innerHTML = `
       <div class="rm-hero-card ${t.warn ? "warn" : ""}" style="max-width:960px;margin:0 auto 18px">
         <span class="badge-accent">${esc(t.tagline)}</span>
-        <h3>${t.icon} ${esc(t.name)} — Step-by-Step Guide</h3>
+        <h3>${t.icon} ${esc(t.name)} — ${esc(tr("rmGuideSuffix"))}</h3>
         <p>${esc(t.summary)}</p>
-        ${t.alert ? `<div class="rm-alert"><strong>⚠ Notice:</strong> ${esc(t.alert)}</div>` : ""}
+        ${t.alert ? `<div class="rm-alert"><strong>⚠ ${esc(tr("rmNotice"))}</strong> ${esc(t.alert)}</div>` : ""}
       </div>
 
       <div class="rm-flow ${t.warn ? "warn" : ""}">
@@ -470,10 +480,10 @@
         `).join("")}
 
         <div class="rm-node goal">
-          <div class="rm-node-dot">GOAL</div>
+          <div class="rm-node-dot">${esc(tr("rmGoal"))}</div>
           <div class="rm-node-box">
-            <span class="rm-step-time" style="color:#6ee7b7">WHERE YOU CAN GO</span>
-            <h4>${t.warn ? "Safe & Legal Career Alternatives" : "Future Job Roles & Career Paths"}</h4>
+            <span class="rm-step-time" style="color:#6ee7b7">${esc(tr("rmWhereToGo"))}</span>
+            <h4>${esc(t.warn ? tr("rmJobsTitleWarn") : tr("rmJobsTitle"))}</h4>
             <div class="rm-job-grid">
               ${t.jobs.map((j) => `
                 <div class="rm-job-card">
@@ -489,7 +499,7 @@
       ${compareHtml}
 
       <div class="rm-info-box" style="max-width:960px;margin:14px auto 0">
-        <h4>Recommended Certifications &amp; Learning Path</h4>
+        <h4>${esc(tr("rmCertsTitle"))}</h4>
         <ul>
           ${t.certs.map((c) => `<li>${esc(c)}</li>`).join("")}
         </ul>
@@ -503,5 +513,6 @@
   }
 
   if (!$("view-roadmap")) return;
+  window.addEventListener("ht-lang-changed", renderAll);
   renderAll();
 })();

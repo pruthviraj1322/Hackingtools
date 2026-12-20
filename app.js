@@ -20,6 +20,8 @@
 
   // ---------- Helpers ----------
   function $(id) { return document.getElementById(id); }
+  function tr(key, vars) { return window.HT_I18N ? window.HT_I18N.t(key, vars) : key; }
+  function trCat(id, fallback) { return window.HT_I18N ? window.HT_I18N.catName(id, fallback) : fallback; }
 
   function loadJson(key, fallback) {
     try {
@@ -55,7 +57,7 @@
   async function copyText(text) {
     try {
       await navigator.clipboard.writeText(text);
-      showToast("Copied to clipboard");
+      showToast(tr("copiedToast"));
     } catch {
       const ta = document.createElement("textarea");
       ta.value = text;
@@ -65,7 +67,7 @@
       ta.select();
       document.execCommand("copy");
       ta.remove();
-      showToast("Copied to clipboard");
+      showToast(tr("copiedToast"));
     }
   }
 
@@ -105,8 +107,12 @@
   // ---------- Catalog ----------
   function renderMeta() {
     const m = DATA.meta;
-    $("metaSummary").textContent =
-      `${m.totalCategories || 0} categories · ${m.totalTools || 0} tools · ${m.totalTags || 0} tags · ${m.withUsage || 0} cheatsheets`;
+    $("metaSummary").textContent = tr("metaSummary", {
+      c: m.totalCategories || 0,
+      t: m.totalTools || 0,
+      g: m.totalTags || 0,
+      u: m.withUsage || 0,
+    });
     $("favCount").textContent = String(state.favs.length);
     $("notesCount").textContent = String(state.notes.length);
   }
@@ -114,8 +120,8 @@
   function renderCategories() {
     const wrap = $("categoryList");
     const items = [
-      { id: "all", icon: "✦", name: "All Categories", count: DATA.tools.length },
-      ...DATA.categories,
+      { id: "all", icon: "✦", name: tr("allCategories"), count: DATA.tools.length },
+      ...DATA.categories.map((c) => ({ ...c, name: trCat(c.id, c.name) })),
     ];
     wrap.innerHTML = items.map((c) => `
       <button class="cat-item ${state.categoryId === c.id ? "active" : ""}" data-cat="${escHtml(c.id)}">
@@ -181,12 +187,12 @@
     const chips = [];
     if (state.categoryId !== "all") {
       const cat = DATA.categories.find((c) => c.id === state.categoryId);
-      if (cat) chips.push({ label: `${cat.icon} ${cat.name} ✕`, clear: () => { state.categoryId = "all"; } });
+      if (cat) chips.push({ label: `${cat.icon} ${trCat(cat.id, cat.name)} ✕`, clear: () => { state.categoryId = "all"; } });
     }
     if (state.tag) chips.push({ label: `#${state.tag} ✕`, clear: () => { state.tag = null; } });
-    if (state.hasUsage) chips.push({ label: "Has cheatsheet ✕", clear: () => { state.hasUsage = false; $("filterHasUsage").checked = false; } });
-    if (state.hasInstall) chips.push({ label: "Has install ✕", clear: () => { state.hasInstall = false; $("filterHasInstall").checked = false; } });
-    if (state.onlyFavs) chips.push({ label: "Favorites ✕", clear: () => { state.onlyFavs = false; $("filterFavorites").checked = false; } });
+    if (state.hasUsage) chips.push({ label: tr("hasCheatsheetChip"), clear: () => { state.hasUsage = false; $("filterHasUsage").checked = false; } });
+    if (state.hasInstall) chips.push({ label: tr("hasInstallChip"), clear: () => { state.hasInstall = false; $("filterHasInstall").checked = false; } });
+    if (state.onlyFavs) chips.push({ label: tr("favoritesChip"), clear: () => { state.onlyFavs = false; $("filterFavorites").checked = false; } });
 
     const wrap = $("activeFilterChips");
     wrap.innerHTML = chips.map((c, i) => `<button class="filter-chip" data-ci="${i}">${escHtml(c.label)}</button>`).join("");
@@ -202,7 +208,7 @@
 
   function renderTools() {
     const list = getFilteredTools();
-    $("resultsCount").textContent = `Showing ${list.length} of ${DATA.tools.length} tools`;
+    $("resultsCount").textContent = tr("showingTools", { n: list.length, t: DATA.tools.length });
     renderActiveChips();
 
     const grid = $("toolGrid");
@@ -222,18 +228,18 @@
       return `
         <article class="tool-card" data-tid="${t.id}">
           <div class="tool-card-top">
-            <span class="tool-card-cat">${escHtml(t.categoryIcon)} ${escHtml(t.category)}</span>
-            <button class="fav-star ${isFav ? "active" : ""}" data-fav="${t.id}" title="Toggle favorite">${isFav ? "★" : "☆"}</button>
+            <span class="tool-card-cat">${escHtml(t.categoryIcon)} ${escHtml(trCat(t.categoryId, t.category))}</span>
+            <button class="fav-star ${isFav ? "active" : ""}" data-fav="${t.id}" title="Favorite">${isFav ? "★" : "☆"}</button>
           </div>
           <h3 class="tool-title">${escHtml(t.title)}</h3>
-          <p class="tool-desc">${escHtml(t.description || "Open tool card for links, tags, and reference details.")}</p>
+          <p class="tool-desc">${escHtml(t.description || tr("emptyCardDesc"))}</p>
           <div class="tool-card-foot">
             <div class="mini-badges">
               ${visibleTags.map((tg) => `<span class="mini-badge">${escHtml(tg)}</span>`).join("")}
             </div>
             <div class="mini-badges">
-              ${usageCount ? `<span class="mini-badge cyan">${usageCount} cmds</span>` : ""}
-              ${installCount ? `<span class="mini-badge green">install</span>` : ""}
+              ${usageCount ? `<span class="mini-badge cyan">${escHtml(tr("cmdsBadge", { n: usageCount }))}</span>` : ""}
+              ${installCount ? `<span class="mini-badge green">${escHtml(tr("installBadge"))}</span>` : ""}
             </div>
           </div>
         </article>
@@ -270,7 +276,7 @@
 
   function updateModalFavBtn(id) {
     const isFav = state.favs.includes(id);
-    $("modalFavBtn").textContent = isFav ? "★ Favorited" : "☆ Favorite";
+    $("modalFavBtn").textContent = isFav ? tr("modalFaved") : tr("modalFav");
   }
 
   function renderCmdItems(container, items) {
@@ -279,7 +285,7 @@
         ${item.caption ? `<div class="cmd-caption">${escHtml(item.caption)}</div>` : ""}
         <div class="cmd-line">
           <code>${escHtml(item.cmd)}</code>
-          <button class="btn-ghost" style="padding:4px 9px;font-size:11.5px" data-copy-idx="${idx}">Copy</button>
+          <button class="btn-ghost" style="padding:4px 9px;font-size:11.5px" data-copy-idx="${idx}">${escHtml(tr("copy"))}</button>
         </div>
       </div>
     `).join("");
@@ -290,9 +296,9 @@
 
   function openToolModal(tool) {
     state.activeTool = tool;
-    $("modalCategory").textContent = `${tool.categoryIcon} ${tool.category}`;
+    $("modalCategory").textContent = `${tool.categoryIcon} ${trCat(tool.categoryId, tool.category)}`;
     $("modalTitle").textContent = tool.title;
-    $("modalDesc").textContent = tool.description || "No description provided in the catalog.";
+    $("modalDesc").textContent = tool.description || tr("modalNoDesc");
     updateModalFavBtn(tool.id);
 
     $("modalTags").innerHTML = (tool.tags || []).map((tg) =>
@@ -310,7 +316,7 @@
 
     const linksWrap = $("modalLinks");
     linksWrap.innerHTML = tool.url && /^https?:\/\//i.test(tool.url)
-      ? `<a href="${escHtml(tool.url)}" target="_blank" rel="noopener noreferrer">↗ Official Project Page</a>`
+      ? `<a href="${escHtml(tool.url)}" target="_blank" rel="noopener noreferrer">${escHtml(tr("modalOfficial"))}</a>`
       : "";
 
     const installSec = $("modalInstallSection");
@@ -333,8 +339,8 @@
     if (tool.usage && tool.usage.length) {
       usageSec.classList.remove("hidden");
       $("modalTargetHint").textContent = state.labTarget.trim()
-        ? `Target applied: ${state.labTarget.trim()}`
-        : "Set 'Lab Target' in search bar to auto-fill commands";
+        ? tr("modalTargetApplied", { t: state.labTarget.trim() })
+        : tr("modalTargetHint");
       renderCmdItems(
         $("modalUsageList"),
         tool.usage.map(([cap, cmd]) => ({ caption: cap, cmd: substituteTarget(cmd) }))
@@ -455,7 +461,7 @@
     const raw = $("recInput").value.trim().toLowerCase();
     const wrap = $("recResults");
     if (!raw) {
-      wrap.innerHTML = `<p class="muted-text">Enter a goal above or click one of the example chips.</p>`;
+      wrap.innerHTML = `<p class="muted-text">${escHtml(tr("recEmptyPrompt"))}</p>`;
       return;
     }
     const words = raw.split(/[^a-z0-9-]+/).filter((w) => w && !STOP_WORDS.has(w));
@@ -485,21 +491,21 @@
     }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 12);
 
     if (!scored.length) {
-      wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">🤔</div><h3>No direct match</h3><p>Try simpler terms like <code>ports</code>, <code>subdomain</code>, <code>hash</code>, <code>osint</code>, <code>pcap</code>, or <code>mobile</code>.</p></div>`;
+      wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">🤔</div><h3>${escHtml(tr("recNoMatch"))}</h3><p>${escHtml(tr("recNoMatchHint"))}</p></div>`;
       return;
     }
 
     wrap.innerHTML = scored.map(({ tool, score, reasons }) => `
       <article class="rec-card" data-rtid="${tool.id}">
         <div class="tool-card-top">
-          <span class="tool-card-cat">${escHtml(tool.categoryIcon)} ${escHtml(tool.category)}</span>
-          <span class="score-badge">score ${score}</span>
+          <span class="tool-card-cat">${escHtml(tool.categoryIcon)} ${escHtml(trCat(tool.categoryId, tool.category))}</span>
+          <span class="score-badge">${escHtml(tr("scoreLabel"))} ${score}</span>
         </div>
         <h3 class="tool-title">${escHtml(tool.title)}</h3>
         <p class="tool-desc">${escHtml(tool.description || "")}</p>
         <div class="mini-badges">
           ${reasons.map((r) => `<span class="mini-badge cyan">${escHtml(r)}</span>`).join("")}
-          ${(tool.usage || []).length ? `<span class="mini-badge green">${tool.usage.length} cmds</span>` : ""}
+          ${(tool.usage || []).length ? `<span class="mini-badge green">${escHtml(tr("cmdsBadge", { n: tool.usage.length }))}</span>` : ""}
         </div>
       </article>
     `).join("");
@@ -523,17 +529,17 @@
     $("notesCount").textContent = String(state.notes.length);
     const list = $("notesList");
     if (!state.notes.length) {
-      list.innerHTML = `<div class="empty-state" style="padding:36px 10px"><div class="empty-icon">📋</div><p>No findings saved yet. Add authorized lab notes on the left.</p></div>`;
+      list.innerHTML = `<div class="empty-state" style="padding:36px 10px"><div class="empty-icon">📋</div><p>${escHtml(tr("notesEmpty"))}</p></div>`;
       return;
     }
     list.innerHTML = state.notes.map((n) => `
       <div class="note-item">
         <div class="note-item-head">
           <div>
-            <span class="sev-badge sev-${escHtml(n.severity)}">${escHtml(n.severity)}</span>
+            <span class="sev-badge sev-${escHtml(n.severity)}">${escHtml(tr("sev" + n.severity))}</span>
             <strong style="margin-left:8px">${escHtml(n.title)}</strong>
           </div>
-          <button class="icon-btn" data-del="${n.id}" title="Delete finding">🗑</button>
+          <button class="icon-btn" data-del="${n.id}" title="Delete">🗑</button>
         </div>
         <div class="muted-text" style="margin:6px 0">
           ${n.target ? `Target: <code>${escHtml(n.target)}</code> · ` : ""}
@@ -570,7 +576,7 @@
     e.target.reset();
     $("noteSeverity").value = "Medium";
     renderNotes();
-    showToast("Finding saved locally");
+    showToast(tr("findingSaved"));
   });
 
   function downloadFile(name, content, type) {
@@ -583,7 +589,7 @@
   }
 
   $("exportMdBtn").addEventListener("click", () => {
-    if (!state.notes.length) { showToast("No findings to export"); return; }
+    if (!state.notes.length) { showToast(tr("noNotesExport")); return; }
     const md = [
       "# Security Assessment Notes",
       `_Exported: ${new Date().toLocaleString()}_`,
@@ -603,7 +609,7 @@
   });
 
   $("exportJsonBtn").addEventListener("click", () => {
-    if (!state.notes.length) { showToast("No findings to export"); return; }
+    if (!state.notes.length) { showToast(tr("noNotesExport")); return; }
     downloadFile("security-notes.json", JSON.stringify(state.notes, null, 2), "application/json");
   });
 
@@ -612,7 +618,18 @@
     state.notes = [];
     saveJson(STORAGE_NOTES, state.notes);
     renderNotes();
-    showToast("All notes cleared");
+    showToast(tr("notesCleared"));
+  });
+
+  // Live re-render when language switches
+  window.addEventListener("ht-lang-changed", () => {
+    renderMeta();
+    renderCategories();
+    renderTopTags();
+    renderTools();
+    renderNotes();
+    if ($("recInput").value.trim()) runRecommend();
+    if (state.activeTool) openToolModal(state.activeTool);
   });
 
   // ---------- Init ----------
